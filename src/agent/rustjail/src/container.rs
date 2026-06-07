@@ -1581,8 +1581,13 @@ async fn join_namespaces(
 
     if p.init {
         if let Some(resource) = res {
-            info!(logger, "set init pid {} for {:p}", p.pid, cm);
-            cm.set_init_pid(p.pid)?;
+            // Only the systemd cgroup manager implements set_init_pid; it
+            // needs the init pid to resolve the sub-cgroup when attaching
+            // exec processes to the unit.
+            if use_systemd_cgroup {
+                info!(logger, "set init pid {} for {:p}", p.pid, cm);
+                cm.set_init_pid(p.pid)?;
+            }
             info!(logger, "set properties to cgroups!");
             cm.set(resource, false)?;
         }
